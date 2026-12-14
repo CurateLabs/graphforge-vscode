@@ -50,7 +50,7 @@ jobs:
 
   build:
     name: Check, compile, unit test
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -100,7 +100,7 @@ jobs:
 
   vscode-test:
     name: Extension Development Host tests
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     needs: build
     # Downloads a real VS Code build and launches it headlessly under Xvfb.
     # Blocking (issue #24 host-switch gate): this is the only automated detector
@@ -131,7 +131,7 @@ jobs:
 
   package:
     name: vsce package (dry run)
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     needs: build
     steps:
       - name: Checkout
@@ -172,7 +172,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [blacksmith-4vcpu-ubuntu-2404, macos-14, windows-latest]
+        os: [ubuntu-24.04, macos-14, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout
