@@ -1,9 +1,8 @@
 name: XYG qualification
 
 on:
-  pull_request:
-  push:
-    branches: [main]
+  # Releases qualify all five native platforms in publish.yml. This duplicate
+  # matrix is for explicit pre-release investigations, not every review cycle.
   workflow_dispatch:
 
 permissions:
@@ -21,7 +20,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: blacksmith-4vcpu-ubuntu-2404
+          - os: ubuntu-24.04
             platform: linux-x64
           - os: ubuntu-24.04-arm
             platform: linux-arm64

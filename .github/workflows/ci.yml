@@ -50,7 +50,8 @@ jobs:
 
   build:
     name: Check, compile, unit test
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -96,11 +97,13 @@ jobs:
           retention-days: 14
 
       - name: Unit tests
-        run: npm run test:unit
+        # Compile already ran above; run the identical suite without rebuilding.
+        run: npm run test:unit:run
 
   vscode-test:
     name: Extension Development Host tests
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     needs: build
     # Downloads a real VS Code build and launches it headlessly under Xvfb.
     # Blocking (issue #24 host-switch gate): this is the only automated detector
@@ -127,11 +130,12 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y xvfb
 
       - name: Run vscode-test (Extension Development Host)
-        run: xvfb-run -a npm test
+        run: xvfb-run -a npx --no-install vscode-test
 
   package:
     name: vsce package (dry run)
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     needs: build
     steps:
       - name: Checkout
@@ -148,10 +152,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Compile
-        run: npm run compile
-
       - name: Package extension (no publish)
+        # vsce invokes vscode:prepublish, which compiles once before packaging.
         run: npm run package -- --no-dependencies -o graphforge-ci.vsix
 
       - name: Upload .vsix artifact
@@ -162,7 +164,7 @@ jobs:
         with:
           name: graphforge-vsix
           path: graphforge-ci.vsix
-          retention-days: 7
+          retention-days: 1
 
   hub-clone-qualification:
     name: Hub clone qualification (${{ matrix.os }})
@@ -172,7 +174,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [blacksmith-4vcpu-ubuntu-2404, macos-14, windows-latest]
+        os: [ubuntu-24.04, macos-14, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout
