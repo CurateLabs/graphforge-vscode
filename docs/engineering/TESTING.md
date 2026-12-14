@@ -344,9 +344,8 @@ See [XYG integration](XYG.md) for current visualization lifecycle, native tests 
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every PR and on push to `main`, on Blacksmith
-(`blacksmith-4vcpu-ubuntu-2404`) runners, matching the runner convention used across the
-CurateLabs/GraphForge repos:
+`.github/workflows/ci.yml` runs on every PR and on push to `main`, on standard
+GitHub-hosted `ubuntu-24.04` runners. Compute is free for this public repository:
 
 | Job | Steps | Gate |
 |---|---|---|
