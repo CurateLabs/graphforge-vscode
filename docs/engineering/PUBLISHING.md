@@ -255,7 +255,7 @@ logged a warning, and the v0.1.3 tag run reported success without publishing.)
    pulumi env run curatelabs/graphforge-vscode/production -- bash -c 'test -n "$OVSX_PAT" && echo ok'
    ```
 
-3. **Register GitHub Actions as an OIDC issuer in Pulumi Cloud** (one-time, replaces minting a
+2. **Register GitHub Actions as an OIDC issuer in Pulumi Cloud** (one-time, replaces minting a
    long-lived `PULUMI_ACCESS_TOKEN`). In Pulumi Cloud, as a `curatelabs` org admin:
 
    1. Go to **Organization settings → OIDC issuers → Register issuer** (docs:
@@ -276,11 +276,11 @@ logged a warning, and the v0.1.3 tag run reported success without publishing.)
    gh secret delete PULUMI_ACCESS_TOKEN --repo CurateLabs/graphforge-vscode
    ```
 
-4. **Create the `production` GitHub Environment** (Settings → Environments → New environment,
+3. **Create the `production` GitHub Environment** (Settings → Environments → New environment,
    name it `production`) so the `publish` job's `environment: production` reference resolves.
    Optionally add required reviewers or restrict deployment to the `main` branch/`v*` tags for
    an extra approval gate before a real Open VSX publish.
-5. **Never** print `OVSX_PAT` (or any Pulumi token) values in logs, PRs, or issues —
+4. **Never** print `OVSX_PAT` (or any Pulumi token) values in logs, PRs, or issues —
    only secret *names* and the ESC environment *path* should ever appear in this repo.
 
 ### Release steps
