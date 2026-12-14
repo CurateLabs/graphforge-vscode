@@ -18,7 +18,7 @@ concurrency:
 jobs:
   benchmarks:
     name: Run benchmarks
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: groundbox-4vcpu-ubuntu-2404
     steps:
       - name: Checkout
         uses: actions/checkout@v7
