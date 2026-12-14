@@ -122,11 +122,11 @@ matching native runner:
 
 | Target | GitHub runner |
 | --- | --- |
-| `linux-x64` | `ubuntu-24.04` |
-| `linux-arm64` | `ubuntu-24.04-arm` |
-| `darwin-arm64` | `macos-15` |
+| `linux-x64` | `groundbox-4vcpu-ubuntu-2404` |
+| `linux-arm64` | `groundbox-4vcpu-ubuntu-2404-arm` |
+| `darwin-arm64` | `groundbox-macos-6vcpu` |
 | `darwin-x64` | `macos-15-intel` |
-| `win32-x64` | `windows-latest` |
+| `win32-x64` | `groundbox-windows-4vcpu` |
 
 These are the same runners and packaging path as the `Packaged XYG (<platform>)` jobs in
 `.github/workflows/xyg-qualification.yml`. VS Code and Open VSX serve each user the VSIX for their
@@ -216,9 +216,13 @@ GitHub releases are created by hand, as v0.1.3 was: a maintainer created the rel
 together, and the release has no assets. No workflow creates releases or uploads to them. Attaching
 the VSIXs is a manual release step (below), and the Marketplace pipeline depends on it.
 
-Every platform uses standard GitHub-hosted runners, including `ubuntu-24.04` for
-Linux x64. Compute is free for this public repository; no Blacksmith app or runner
-subscription is required. The native-platform table above is authoritative.
+Builds use Groundbox for Linux x64/arm64, Apple-silicon macOS, and Windows.
+The `darwin-x64` package retains `macos-15-intel`: Groundbox documents Apple
+silicon only, and this release contract requires a native Intel build and test.
+Install the Groundbox GitHub App for the repository before dispatching; no
+Blacksmith app, cache action, or subscription is required. The platform table
+above is authoritative. Groundbox compute is billed by the second; keep the
+team spend cap and optional manual diagnostics bounded.
 
 ### Open VSX credential is sourced from Pulumi ESC, not a raw GitHub secret
 
@@ -249,8 +253,9 @@ logged a warning, and the v0.1.3 tag run reported success without publishing.)
 
 ### One-time setup for David
 
-1. **Enable GitHub Actions** for the repository and ensure the organization has no
-   billing lock preventing hosted jobs. Use the standard runner labels above.
+1. **Install Groundbox** for the repository and allow public repositories in its
+   runner group. Keep GitHub Actions enabled; the Intel job and GitHub artifact
+   storage also require the GitHub organization billing issue to be cleared.
 2. **Create the Pulumi ESC environment** (requires the Pulumi CLI and a `curatelabs` Pulumi
    Cloud org login):
 

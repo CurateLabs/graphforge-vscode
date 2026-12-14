@@ -345,8 +345,8 @@ See [XYG integration](XYG.md) for current visualization lifecycle, native tests 
 ## CI
 
 `.github/workflows/ci.yml` runs on every PR and on push to `main`, using
-standard GitHub-hosted `ubuntu-24.04` runners. Compute is free for this public
-repository. All three required statuses are preserved:
+fixed-size Groundbox `groundbox-4vcpu-ubuntu-2404` runners. The Groundbox GitHub
+App must have repository access. All three required statuses are preserved:
 
 | Job | Steps | Gate |
 |---|---|---|
