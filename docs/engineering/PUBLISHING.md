@@ -122,7 +122,7 @@ matching native runner:
 
 | Target | GitHub runner |
 | --- | --- |
-| `linux-x64` | `blacksmith-4vcpu-ubuntu-2404` |
+| `linux-x64` | `ubuntu-24.04` |
 | `linux-arm64` | `ubuntu-24.04-arm` |
 | `darwin-arm64` | `macos-15` |
 | `darwin-x64` | `macos-15-intel` |
@@ -216,15 +216,9 @@ GitHub releases are created by hand, as v0.1.3 was: a maintainer created the rel
 together, and the release has no assets. No workflow creates releases or uploads to them. Attaching
 the VSIXs is a manual release step (below), and the Marketplace pipeline depends on it.
 
-The Linux x64 jobs run on Blacksmith's `blacksmith-4vcpu-ubuntu-2404` runner label (the other
-platform jobs use GitHub-hosted runners), matching the other
-CurateLabs repos (`startops-nextjs`, etc.). **Blacksmith has no separate "linked publishing"
-product** — linking is just installing the Blacksmith GitHub App for the `CurateLabs` org at
-[app.blacksmith.sh](https://app.blacksmith.sh) so `runs-on: blacksmith-*` labels resolve to
-Blacksmith-hosted runners instead of GitHub-hosted ones. Once an org is linked, every repo in it
-can use Blacksmith labels; there is no additional per-repo "enable publishing" toggle to click.
-If the org is not yet linked, `publish.yml` will simply queue and fail to find a runner —
-link the org first (one-time, David/admin only).
+Every platform uses standard GitHub-hosted runners, including `ubuntu-24.04` for
+Linux x64. Compute is free for this public repository; no Blacksmith app or runner
+subscription is required. The native-platform table above is authoritative.
 
 ### Open VSX credential is sourced from Pulumi ESC, not a raw GitHub secret
 
@@ -255,10 +249,8 @@ logged a warning, and the v0.1.3 tag run reported success without publishing.)
 
 ### One-time setup for David
 
-1. **Link Blacksmith** (if not already done for another repo's CI): sign in at
-   [app.blacksmith.sh](https://app.blacksmith.sh) with a `CurateLabs` org member, install the
-   Blacksmith GitHub App on the `CurateLabs` org (or just this repo), and grant it access to
-   `graphforge-vscode`.
+1. **Enable GitHub Actions** for the repository and ensure the organization has no
+   billing lock preventing hosted jobs. Use the standard runner labels above.
 2. **Create the Pulumi ESC environment** (requires the Pulumi CLI and a `curatelabs` Pulumi
    Cloud org login):
 
@@ -318,7 +310,8 @@ logged a warning, and the v0.1.3 tag run reported success without publishing.)
 In order, for version `X.Y.Z`:
 
 1. **Merge the version bump** (`package.json` version and `CHANGELOG.md`) to `main`, and wait for
-   `CI` and `XYG qualification` to pass on that `main` commit.
+   `CI` to pass on that `main` commit. The next step qualifies every native platform;
+   `XYG qualification` is an optional manual investigation workflow.
 2. **Dry run (recommended):** run `Publish Open VSX` from `main` with `dry_run: true`:
 
    ```bash

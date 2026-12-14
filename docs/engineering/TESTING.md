@@ -344,15 +344,20 @@ See [XYG integration](XYG.md) for current visualization lifecycle, native tests 
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every PR and on push to `main`, on Blacksmith
-(`blacksmith-4vcpu-ubuntu-2404`) runners, matching the runner convention used across the
-CurateLabs/GraphForge repos:
+`.github/workflows/ci.yml` runs on every PR and on push to `main`, using
+standard GitHub-hosted `ubuntu-24.04` runners. Compute is free for this public
+repository. All three required statuses are preserved:
 
 | Job | Steps | Gate |
 |---|---|---|
-| `build` | `npm ci` → `npm run check` → `npm run compile` → `npm run test:unit` | Required. No Python or Electron needed; this is the fast, deterministic gate. |
-| `vscode-test` | `npm ci` → `npm run compile` → `xvfb-run -a npm test` (Extension Development Host under Xvfb) | Required. Promoted to blocking after proving stable across CI runs (issue #24 host-switch gate) — it is the only automated detector for builds that compile green but fail to activate in a real VS Code window. |
-| `package` | `npm ci` → `npm run compile` → `npm run package -- --no-dependencies` | Required. Proves the extension still packages; uploads the `.vsix` as a build artifact (not published — see `PUBLISHING.md`). |
+| `build` | `npm ci` → `npm run check` → `npm run compile` → `npm run test:unit:run` | Required. No Python or Electron needed; this is the fast, deterministic gate. |
+| `vscode-test` | `npm ci` → `npm run compile` → `xvfb-run -a npx --no-install vscode-test` (Extension Development Host under Xvfb) | Required. Promoted to blocking after proving stable across CI runs (issue #24 host-switch gate) — it is the only automated detector for builds that compile green but fail to activate in a real VS Code window. |
+| `package` | `npm ci` → `npm run package -- --no-dependencies` (compiles through `vscode:prepublish`) | Required. Proves the extension still packages; uploads the `.vsix` as a build artifact (not published — see `PUBLISHING.md`). |
+
+Optional CodSpeed and the duplicate five-platform XYG qualification matrix run
+only by manual dispatch. Release publishing still builds and qualifies all five
+native targets; use `gh workflow run xyg-qualification.yml --ref <branch>` for an
+explicit investigation. Routine CI VSIX artifacts expire after one day.
 
 The `pythonProbe.test.ts` "graphforge is importable" case only runs when a sibling
 `../graphforge/.venv` dev venv exists, so it's automatically skipped (not failed) in CI,
@@ -362,7 +367,7 @@ To reproduce CI locally:
 
 ```bash
 npm ci
-npm run check && npm run compile && npm run test:unit
+npm run check && npm run compile && npm run test:unit:run
 xvfb-run -a npm test   # Linux only; on macOS/Windows just `npm test`
 npx vsce package --no-dependencies
 ```
