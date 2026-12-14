@@ -122,7 +122,7 @@ matching native runner:
 
 | Target | GitHub runner |
 | --- | --- |
-| `linux-x64` | `blacksmith-4vcpu-ubuntu-2404` |
+| `linux-x64` | `ubuntu-24.04` |
 | `linux-arm64` | `ubuntu-24.04-arm` |
 | `darwin-arm64` | `macos-15` |
 | `darwin-x64` | `macos-15-intel` |
@@ -216,37 +216,11 @@ GitHub releases are created by hand, as v0.1.3 was: a maintainer created the rel
 together, and the release has no assets. No workflow creates releases or uploads to them. Attaching
 the VSIXs is a manual release step (below), and the Marketplace pipeline depends on it.
 
-The Linux x64 jobs run on Blacksmith's `blacksmith-4vcpu-ubuntu-2404` runner label (the other
-platform jobs use GitHub-hosted runners), matching the other
-CurateLabs repos (`startops-nextjs`, etc.). **Blacksmith has no separate "linked publishing"
-product** — linking is just installing the Blacksmith GitHub App for the `CurateLabs` org at
-[app.blacksmith.sh](https://app.blacksmith.sh) so `runs-on: blacksmith-*` labels resolve to
-Blacksmith-hosted runners instead of GitHub-hosted ones. Once an org is linked, every repo in it
-can use Blacksmith labels; there is no additional per-repo "enable publishing" toggle to click.
-If the org is not yet linked, `publish.yml` will simply queue and fail to find a runner —
-link the org first (one-time, David/admin only).
-
-### Open VSX credential is sourced from Pulumi ESC, not a raw GitHub secret
-
-Following the pattern used by `startops-nextjs` (see
-`docs/engineering/pulumi-esc-vercel-clerk-convex.md` in that repo) and the
-`use-pulumi-for-platform-iac` ADR used across CurateLabs repos, the Open VSX token lives in a
-Pulumi ESC environment, not as a long-lived GitHub Actions secret:
-
-- **ESC environment:** `curatelabs/graphforge-vscode/production`
-- **Values it must define:** `OVSX_PAT` (Open VSX access token), marked `fn::secret`, exported as
-  `environmentVariables` so opening the environment injects them into the job environment.
-- **No literal GitHub Actions secret is required.** The `publish` job authenticates to Pulumi
-  Cloud with **GitHub OIDC**: the job has `permissions: id-token: write`, and
-  [`pulumi/auth-actions`](https://github.com/pulumi/auth-actions) exchanges the job's
-  short-lived GitHub identity token for a short-lived Pulumi Cloud organization access token.
-  [`pulumi/esc-action`](https://github.com/pulumi/esc-action) then opens
-  `curatelabs/graphforge-vscode/production` and injects `OVSX_PAT` into the job
-  environment (values are masked in logs). There is nothing long-lived to rotate or leak, and
-  the trust can be scoped in Pulumi Cloud to this repo. The earlier iteration of this workflow
-  used a long-lived `PULUMI_ACCESS_TOKEN` repo secret with `pulumi env run`; that was replaced
-  per the hardening recommendation on issue #20 — if a `PULUMI_ACCESS_TOKEN` secret still
-  exists on the repo, it is stale and should be deleted.
+Linux x64 jobs use standard GitHub-hosted `ubuntu-24.04` runners. The existing
+ARM, macOS and Windows jobs keep their native GitHub-hosted images. Standard
+runner compute is free for this public repository; no Blacksmith installation
+or paid runner setup is required. The organization blocks paid Blacksmith
+Actions usage with a $0 hard limit.
 
 If the OIDC trust isn't configured, the ESC environment doesn't exist, it doesn't define
 `OVSX_PAT`, or Open VSX rejects the token, the `publish` job fails with an error naming which one —
@@ -255,11 +229,7 @@ logged a warning, and the v0.1.3 tag run reported success without publishing.)
 
 ### One-time setup for David
 
-1. **Link Blacksmith** (if not already done for another repo's CI): sign in at
-   [app.blacksmith.sh](https://app.blacksmith.sh) with a `CurateLabs` org member, install the
-   Blacksmith GitHub App on the `CurateLabs` org (or just this repo), and grant it access to
-   `graphforge-vscode`.
-2. **Create the Pulumi ESC environment** (requires the Pulumi CLI and a `curatelabs` Pulumi
+1. **Create the Pulumi ESC environment** (requires the Pulumi CLI and a `curatelabs` Pulumi
    Cloud org login):
 
    ```bash
@@ -285,7 +255,7 @@ logged a warning, and the v0.1.3 tag run reported success without publishing.)
    pulumi env run curatelabs/graphforge-vscode/production -- bash -c 'test -n "$OVSX_PAT" && echo ok'
    ```
 
-3. **Register GitHub Actions as an OIDC issuer in Pulumi Cloud** (one-time, replaces minting a
+2. **Register GitHub Actions as an OIDC issuer in Pulumi Cloud** (one-time, replaces minting a
    long-lived `PULUMI_ACCESS_TOKEN`). In Pulumi Cloud, as a `curatelabs` org admin:
 
    1. Go to **Organization settings → OIDC issuers → Register issuer** (docs:
@@ -306,11 +276,11 @@ logged a warning, and the v0.1.3 tag run reported success without publishing.)
    gh secret delete PULUMI_ACCESS_TOKEN --repo CurateLabs/graphforge-vscode
    ```
 
-4. **Create the `production` GitHub Environment** (Settings → Environments → New environment,
+3. **Create the `production` GitHub Environment** (Settings → Environments → New environment,
    name it `production`) so the `publish` job's `environment: production` reference resolves.
    Optionally add required reviewers or restrict deployment to the `main` branch/`v*` tags for
    an extra approval gate before a real Open VSX publish.
-5. **Never** print `OVSX_PAT` (or any Pulumi token) values in logs, PRs, or issues —
+4. **Never** print `OVSX_PAT` (or any Pulumi token) values in logs, PRs, or issues —
    only secret *names* and the ESC environment *path* should ever appear in this repo.
 
 ### Release steps
