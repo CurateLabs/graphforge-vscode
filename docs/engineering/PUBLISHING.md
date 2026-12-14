@@ -122,11 +122,11 @@ matching native runner:
 
 | Target | GitHub runner |
 | --- | --- |
-| `linux-x64` | `blacksmith-4vcpu-ubuntu-2404` |
-| `linux-arm64` | `ubuntu-24.04-arm` |
-| `darwin-arm64` | `macos-15` |
+| `linux-x64` | `groundbox-4vcpu-ubuntu-2404` |
+| `linux-arm64` | `groundbox-4vcpu-ubuntu-2404-arm` |
+| `darwin-arm64` | `groundbox-macos-6vcpu` |
 | `darwin-x64` | `macos-15-intel` |
-| `win32-x64` | `windows-latest` |
+| `win32-x64` | `groundbox-windows-4vcpu` |
 
 These are the same runners and packaging path as the `Packaged XYG (<platform>)` jobs in
 `.github/workflows/xyg-qualification.yml`. VS Code and Open VSX serve each user the VSIX for their
@@ -216,15 +216,13 @@ GitHub releases are created by hand, as v0.1.3 was: a maintainer created the rel
 together, and the release has no assets. No workflow creates releases or uploads to them. Attaching
 the VSIXs is a manual release step (below), and the Marketplace pipeline depends on it.
 
-The Linux x64 jobs run on Blacksmith's `blacksmith-4vcpu-ubuntu-2404` runner label (the other
-platform jobs use GitHub-hosted runners), matching the other
-CurateLabs repos (`startops-nextjs`, etc.). **Blacksmith has no separate "linked publishing"
-product** — linking is just installing the Blacksmith GitHub App for the `CurateLabs` org at
-[app.blacksmith.sh](https://app.blacksmith.sh) so `runs-on: blacksmith-*` labels resolve to
-Blacksmith-hosted runners instead of GitHub-hosted ones. Once an org is linked, every repo in it
-can use Blacksmith labels; there is no additional per-repo "enable publishing" toggle to click.
-If the org is not yet linked, `publish.yml` will simply queue and fail to find a runner —
-link the org first (one-time, David/admin only).
+Builds use Groundbox for Linux x64/arm64, Apple-silicon macOS, and Windows.
+The `darwin-x64` package retains `macos-15-intel`: Groundbox documents Apple
+silicon only, and this release contract requires a native Intel build and test.
+Install the Groundbox GitHub App for the repository before dispatching; no
+Blacksmith app, cache action, or subscription is required. The platform table
+above is authoritative. Groundbox compute is billed by the second; keep the
+team spend cap and optional manual diagnostics bounded.
 
 ### Open VSX credential is sourced from Pulumi ESC, not a raw GitHub secret
 
@@ -255,10 +253,9 @@ logged a warning, and the v0.1.3 tag run reported success without publishing.)
 
 ### One-time setup for David
 
-1. **Link Blacksmith** (if not already done for another repo's CI): sign in at
-   [app.blacksmith.sh](https://app.blacksmith.sh) with a `CurateLabs` org member, install the
-   Blacksmith GitHub App on the `CurateLabs` org (or just this repo), and grant it access to
-   `graphforge-vscode`.
+1. **Install Groundbox** for the repository and allow public repositories in its
+   runner group. Keep GitHub Actions enabled; the Intel job and GitHub artifact
+   storage also require the GitHub organization billing issue to be cleared.
 2. **Create the Pulumi ESC environment** (requires the Pulumi CLI and a `curatelabs` Pulumi
    Cloud org login):
 
@@ -318,7 +315,8 @@ logged a warning, and the v0.1.3 tag run reported success without publishing.)
 In order, for version `X.Y.Z`:
 
 1. **Merge the version bump** (`package.json` version and `CHANGELOG.md`) to `main`, and wait for
-   `CI` and `XYG qualification` to pass on that `main` commit.
+   `CI` to pass on that `main` commit. The next step qualifies every native platform;
+   `XYG qualification` is an optional manual investigation workflow.
 2. **Dry run (recommended):** run `Publish Open VSX` from `main` with `dry_run: true`:
 
    ```bash
