@@ -342,30 +342,36 @@ Run the Extension Development Host in light, dark, and high-contrast themes:
 
 See [XYG integration](XYG.md) for current visualization lifecycle, native tests and bounded acceptance evidence.
 
+## Pre-push gate
+
+Tests run on your machine before every push, not on CI. `npm ci` installs the
+hook; run the gate by hand with `npm run pre-push`. It type-checks, compiles,
+verifies the package contents, and runs the qualification-runner tests, the live
+Core and native/WASM coverage, the unit tests, the Extension Development Host
+tests, and a trial package.
+
+- It needs Node, Python 3, and the Rust toolchain. The first build of the XYG
+  submodule takes about eight minutes; later builds are incremental.
+- Linux also needs Xvfb and VS Code's libraries:
+  `sudo apt-get install xvfb libcups2t64 libgtk-3-0t64 libnss3 libasound2t64 libgbm1`.
+- It refuses a dirty tree, because it tests the files on disk. A tree that passed
+  is recorded and not tested again.
+- A change to only `docs/**/*.md` or workflows runs no tests.
+- `git push --no-verify` skips the gate. Nothing on CI repeats the tests.
+
+The `pythonProbe.test.ts` "graphforge is importable" case runs only when a
+sibling `../graphforge/.venv` exists; otherwise it is skipped.
+
 ## CI
 
-`.github/workflows/ci.yml` runs on every PR and on push to `main`, on Blacksmith
-(`blacksmith-4vcpu-ubuntu-2404`) runners, matching the runner convention used across the
-CurateLabs/GraphForge repos:
+`.github/workflows/ci.yml` runs one type check per pull request on a 2-vCPU
+Groundbox runner. The ruleset on `main` still requires two other names, which are
+skipped jobs that use no runner. Nothing runs on pushes to `main`.
 
-| Job | Steps | Gate |
-|---|---|---|
-| `build` | `npm ci` → `npm run check` → `npm run compile` → `npm run test:unit` | Required. No Python or Electron needed; this is the fast, deterministic gate. |
-| `vscode-test` | `npm ci` → `npm run compile` → `xvfb-run -a npm test` (Extension Development Host under Xvfb) | Required. Promoted to blocking after proving stable across CI runs (issue #24 host-switch gate) — it is the only automated detector for builds that compile green but fail to activate in a real VS Code window. |
-| `package` | `npm ci` → `npm run compile` → `npm run package -- --no-dependencies` | Required. Proves the extension still packages; uploads the `.vsix` as a build artifact (not published — see `PUBLISHING.md`). |
-
-The `pythonProbe.test.ts` "graphforge is importable" case only runs when a sibling
-`../graphforge/.venv` dev venv exists, so it's automatically skipped (not failed) in CI,
-per the notes above.
-
-To reproduce CI locally:
-
-```bash
-npm ci
-npm run check && npm run compile && npm run test:unit
-xvfb-run -a npm test   # Linux only; on macOS/Windows just `npm test`
-npx vsce package --no-dependencies
-```
+CodSpeed, the five-platform XYG qualification matrix, and the Hub clone
+qualification run only by manual dispatch, for example
+`gh workflow run xyg-qualification.yml --ref <branch>`. Release publishing still
+builds and qualifies all five native targets.
 
 # Visualization lifecycle
 

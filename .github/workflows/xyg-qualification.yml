@@ -1,9 +1,8 @@
 name: XYG qualification
 
 on:
-  pull_request:
-  push:
-    branches: [main]
+  # Releases qualify all five native platforms in publish.yml. This duplicate
+  # matrix is for explicit pre-release investigations, not every review cycle.
   workflow_dispatch:
 
 permissions:
@@ -21,15 +20,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: blacksmith-4vcpu-ubuntu-2404
+          - os: groundbox-4vcpu-ubuntu-2404
             platform: linux-x64
-          - os: ubuntu-24.04-arm
+          - os: groundbox-4vcpu-ubuntu-2404-arm
             platform: linux-arm64
-          - os: macos-15
+          - os: groundbox-macos-6vcpu
             platform: darwin-arm64
           - os: macos-15-intel
             platform: darwin-x64
-          - os: windows-latest
+          - os: groundbox-windows-4vcpu
             platform: win32-x64
     runs-on: ${{ matrix.os }}
     defaults:
