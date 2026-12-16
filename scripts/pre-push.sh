@@ -62,6 +62,9 @@ node --test scripts/qualify-hub-clone.test.cjs scripts/xyg-coverage.test.mjs \
 PYTHONDONTWRITEBYTECODE=1 python3 src/test/fixtures/pythonHostGeneration.test.py
 npm run qualify:xyg -- "$PWD/dist/core/node_modules/@curatelabs/graphforge" "$work/xyg"
 npm run test:unit:run
+# The tests change user settings. A setting left by an aborted run hangs the next
+# one, so each run starts with a new profile.
+rm -rf .vscode-test/user-data
 # CI=1 selects Chromium's software WebGL, which needs no display hardware.
 # The ${a[@]+...} form keeps an empty array valid in macOS's bash 3.2.
 CI=1 ${desktop[@]+"${desktop[@]}"} npx --no-install vscode-test

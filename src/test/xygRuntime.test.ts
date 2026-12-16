@@ -294,7 +294,8 @@ suite("XYG ownership and native composition", () => {
     );
   });
   test("native force batching preserves settled positions and cancellation", async function () {
-    this.timeout(30000);
+    // Eight full layouts take about 5 s in Node but 20-30 s in the extension host.
+    this.timeout(120000);
     const xy = await loadXyg(root);
     const fixture = path.join(root, "vendor/xyg/tests/fixtures/graphforge/results");
     const manifest = JSON.parse(fs.readFileSync(path.join(fixture, "manifest.json"), "utf8"));
