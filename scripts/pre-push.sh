@@ -35,7 +35,11 @@ if [[ -n "$(git status --porcelain)" ]]; then
 fi
 
 # Documentation that no test reads and no package ships needs no build.
-base="$(git merge-base origin/main "$commit")"
+base=""
+if [[ "$all" == false ]] && ! base="$(git merge-base origin/main "$commit" 2>/dev/null)"; then
+  echo "pre-push: no comparison base; running the full gate."
+  all=true
+fi
 if [[ "$all" == false ]] && ! git diff --name-only --no-renames "$base" "$commit" |
   grep -Evq '^(docs/.*\.md|\.github/.*|azure-pipelines\.yml)$'; then
   echo "pre-push: only documentation and workflows changed; no tests to run."
@@ -70,5 +74,10 @@ rm -rf .vscode-test/user-data
 CI=1 ${desktop[@]+"${desktop[@]}"} npx --no-install vscode-test
 npm run package -- --no-dependencies -o "$work/graphforge.vsix"
 
+# Record a pass only for the same committed files that the gate started with.
+if [[ "$tree" != "$(git rev-parse 'HEAD^{tree}')" || -n "$(git status --porcelain)" ]]; then
+  echo "pre-push: HEAD or working files changed during checks; run the gate again." >&2
+  exit 1
+fi
 echo "$tree" >>"$passed"
 echo "pre-push: passed"

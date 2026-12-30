@@ -65,23 +65,6 @@ jobs:
       - name: Type check
         run: npm run check
 
-  # The branch ruleset still requires these two names. GitHub counts a skipped
-  # job as passing, and it uses no runner. The tests themselves run before the
-  # push. Delete both jobs once the ruleset requires only the job above.
-  vscode-test:
-    name: Extension Development Host tests
-    if: false
-    runs-on: groundbox-2vcpu-ubuntu-2404
-    steps:
-      - run: "true"
-
-  package-required-name:
-    name: vsce package (dry run)
-    if: false
-    runs-on: groundbox-2vcpu-ubuntu-2404
-    steps:
-      - run: "true"
-
   # Builds the VSIX that the manual Hub clone qualification installs.
   package:
     name: Package for qualification
