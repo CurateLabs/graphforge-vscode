@@ -1,10 +1,7 @@
 name: CodSpeed
 
 on:
-  pull_request:
-  push:
-    branches: [main]
-  # Lets CodSpeed trigger a backtest run to generate baseline data.
+  # Optional performance diagnostics run on demand; correctness stays in CI.
   workflow_dispatch:
 
 permissions:
@@ -18,7 +15,8 @@ concurrency:
 jobs:
   benchmarks:
     name: Run benchmarks
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: groundbox-4vcpu-ubuntu-2404
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v7

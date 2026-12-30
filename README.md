@@ -54,10 +54,10 @@ See [the XYG visualization contract](docs/engineering/XYG.md) for the native eng
 
 Benchmarks cover Arrow decoding and Results table preparation. XYG maintains its engine benchmarks upstream.
 
-CI runs the same suites on every pull request through
-[CodSpeed](https://app.codspeed.io/CurateLabs/graphforge-vscode) in CPU
-simulation mode (`.github/workflows/codspeed.yml`), which reports the change
-against the base commit. To reproduce a CI measurement locally:
+Run the optional [CodSpeed](https://app.codspeed.io/CurateLabs/graphforge-vscode)
+CPU simulation from Actions → CodSpeed → Run workflow, or with
+`gh workflow run codspeed.yml --ref <branch>`. It runs on demand to avoid
+benchmark work on every review cycle. To reproduce a measurement locally:
 
 ```bash
 npm run compile:bench

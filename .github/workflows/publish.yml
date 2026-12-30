@@ -41,7 +41,8 @@ concurrency:
 jobs:
   check:
     name: Check, compile, unit test
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: groundbox-4vcpu-ubuntu-2404
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -73,7 +74,7 @@ jobs:
         run: npm run compile
 
       - name: Unit tests
-        run: npm run test:unit
+        run: npm run test:unit:run
 
   package:
     name: Package and qualify (${{ matrix.platform }})
@@ -83,15 +84,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: blacksmith-4vcpu-ubuntu-2404
+          - os: groundbox-4vcpu-ubuntu-2404
             platform: linux-x64
-          - os: ubuntu-24.04-arm
+          - os: groundbox-4vcpu-ubuntu-2404-arm
             platform: linux-arm64
-          - os: macos-15
+          - os: groundbox-macos-6vcpu
             platform: darwin-arm64
           - os: macos-15-intel
             platform: darwin-x64
-          - os: windows-latest
+          - os: groundbox-windows-4vcpu
             platform: win32-x64
     runs-on: ${{ matrix.os }}
     defaults:
@@ -173,7 +174,8 @@ jobs:
   release-set:
     name: Verify complete release set
     needs: package
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: groundbox-4vcpu-ubuntu-2404
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -221,7 +223,8 @@ jobs:
     # Runs in dry runs too: everything up to the credential check executes, so a
     # broken OIDC trust or ESC environment is found before a tag is pushed. Only
     # the `ovsx publish` step is limited to a tag push or dry_run=false.
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: groundbox-4vcpu-ubuntu-2404
+    timeout-minutes: 15
     environment: production
     env:
       DRY_RUN: ${{ github.event_name != 'push' && github.event.inputs.dry_run != 'false' }}
